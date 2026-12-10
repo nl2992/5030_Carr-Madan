@@ -41,3 +41,18 @@ is supported by exact paper/software anchors where available, high-precision
 derived references elsewhere, and broad robustness/property tests. The original
 extension is adaptive filtered-COS: a practical selector that combines improved
 COS interval choice with spectral filtering and benchmarked candidate selection.
+
+## Where to find each rubric item
+
+This map used to live in the top-level README.
+
+| Rubric criterion | Where to find it |
+|-----------------|-----------------|
+| Correct implementation and paper validation | [paper_validation_matrix.md](paper_validation_matrix.md); [fo2008_replication.md](fo2008_replication.md); [bates_sv32_validation.md](bates_sv32_validation.md) |
+| Robustness testing | `tests/methods/`, `tests/models/`; robustness sweeps and parameter-edge tests in `test_numerical_quality.py`, `test_robustness_sweep.py` |
+| Coding efficiency (vectorised NumPy) | `foureng/pricers/`, `foureng/mc/`; strip pricing via array ops, no Python path loops |
+| Coding quality (class / package structure) | `foureng/` package; `ModelSpec` / `ForwardSpec` dataclasses; `pipeline.py` unified dispatcher; [architecture_overview.md](architecture_overview.md) package map |
+| README quality | [README.md](../README.md) |
+| Innovation / new idea | "Why Improved COS" in the README; [filtered_cos_extension.md](filtered_cos_extension.md); `notebooks/research/adaptive_cos.ipynb` |
+| Mathematical background and derivations | [appendix.md](../appendix.md) sections 7–8 (CF and pricing methods), 14 (Junike theory) |
+| AI workflow / original contribution | [ai_workflow_and_contribution.md](ai_workflow_and_contribution.md) |
