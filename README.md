@@ -32,7 +32,8 @@
 
 ## 📰 News
 
-- **2026-12** 🚀 **v0.24.0**: `method="lewis"` is public and agrees with the contour engine to 1e-9 across eight models. `cos_improved` defaults now reach about 1e-12, and the PROJ recursions for barriers, Bermudans, step, swing and CDS are fixed.
+- **2026-12** 🚀 **v0.25.0**: `method="conv"` is now the true CONV engine of Lord et al. (2008), for Europeans and Bermudans. New: forward-starts and cliquets under Heston and Bates, `greeks_strip` (delta, gamma and every parameter sensitivity), the return density and quantiles from the CF, and saddlepoint prices for the far wings.
+- **2026-12** **v0.24.0**: `method="lewis"` is public and agrees with the contour engine to 1e-9 across eight models. `cos_improved` defaults now reach about 1e-12, and the PROJ recursions for barriers, Bermudans, step, swing and CDS are fixed.
 - **2026-09** 🔥 **v0.23.0**: two-asset spreads, exchanges and rainbows by 2-D Fourier inversion (Hurd & Zhou 2010), a single calibrator for every model, and Bermudans, Americans and barriers under Heston and Bates.
 - **2026-09** **v0.22.0**: Let's Be Rational implied vol (max error 4e-15), Lévy Americans, discrete barriers and lookbacks, arithmetic Asians, and the SINC, SWIFT and optimal-contour engines, plus five new models.
 - **2026-07** **v0.11 to v0.21**: Hilbert-transform pricing, PROJ double barriers, regime switching, Hull-White hybrids, faders, step and swing options, structural CDS and CTMC approximations.
@@ -58,7 +59,7 @@ Full history: [CHANGELOG.md](https://github.com/nl2992/fourier-option-pricer/blo
 
 - **One call, any model, any engine.** `price_strip(model, method, strikes, fwd, params)` prices a whole strip. Swap `"heston"` for any of 27 models, or `"cos_improved"` for any of 15 engines, and nothing else changes.
 - **Machine-precision Europeans.** The improved COS truncation (Junike & Pankrashkin 2022; Junike 2024) and an original adaptive spectral-filter extension reach errors of 1e-9 to 1e-12 in under a millisecond.
-- **Exotics from the same CF.** Americans, Bermudans, discrete barriers and lookbacks, arithmetic Asians, step, swing and fader options, cliquets and variance swaps run under Lévy models. Bermudans, Americans and barriers also run under Heston, Bates and regime switching.
+- **Exotics from the same CF.** Americans, Bermudans, discrete barriers and lookbacks, arithmetic Asians, step, swing and fader options, cliquets and variance swaps run under Lévy models. Bermudans, Americans and barriers also run under Heston, Bates and regime switching, and forward-starts and cliquets under Heston and Bates.
 - **Two-asset options.** Spreads, exchange options and calls or puts on the max or min of two assets, priced by 2-D Fourier inversion.
 - **Fast calibration.** `calibrate` fits any registry model using analytic CF gradients: 18 evaluations for Heston, where Nelder-Mead needs 675.
 - **Validated, not just tested.** Every feature is checked against a closed form, a published table, a model it reduces to, a 50-digit mpmath reference or Monte Carlo, across 2,500+ tests.
@@ -353,6 +354,7 @@ ruff check foureng/ tests/ && python -m mypy foureng
 - [x] Stochastic-volatility exotics with COS plus a variance chain
 - [x] Two-asset options by 2-D Fourier inversion
 - [x] Registry-wide calibration with CF gradients
+- [x] Greeks, return distributions and saddlepoint far-wing prices from the CF
 - [ ] SABR and stochastic local volatility through the variance-chain engine
 - [ ] Asian and lookback options under stochastic volatility
 - [ ] Baskets on more than two assets
@@ -388,7 +390,7 @@ If this library helps your research, please cite it, together with the papers be
   author  = {Li, Nigel},
   title   = {fourier-option-pricer: Characteristic-Function Option Pricing in Python},
   year    = {2026},
-  version = {0.24.0},
+  version = {0.25.0},
   url     = {https://github.com/nl2992/fourier-option-pricer},
   license = {MIT}
 }
