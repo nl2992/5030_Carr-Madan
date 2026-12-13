@@ -5,6 +5,7 @@
 ### Added
 
 - `method="conv"` is now the CONV method of Lord, Fang, Bervoets and Oosterlee (2008): a damped FFT convolution of the value grid with the characteristic function. Europeans work for every model and agree with the contour engine to about 5e-6. Bermudan calls and puts (`price(BermudanOption(...), model, "conv", ...)`) work for the 1-D Lévy models and agree with the exact COS Bermudan to 4e-7 relative, in 15 to 30 ms. New: `ConvLordGrid`, `conv_lord_price_at_strikes`, `conv_lord_price`, `conv_lord_auto_grid`.
+- Forward-start options and locally collared additive cliquets under Heston and Bates (`forward_start_cf`, `cliquet_cf`), from the forward characteristic function of Kruse and Nogel (2005): the Heston CF over the period averaged over the CIR law of the variance at its start. Forward starts use the share-measure version of that law (mean reversion `kappa - rho*nu`), because the strike scales with the spot at the start date. Both agree with an exact-variance conditional Monte Carlo to within 4 standard errors, for negative and positive `rho`. Multiplicative cliquets under stochastic volatility do not factorize across periods and raise `NotImplementedError`; price them with `cliquet_mc`.
 
 ### Changed
 

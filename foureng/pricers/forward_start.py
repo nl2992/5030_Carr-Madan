@@ -26,6 +26,19 @@ Rubinstein, M. (1990). Pay now, choose later. *Risk*, 3(2), 13.
 Musiela, M. & Rutkowski, M. (2005). *Martingale Methods in Financial
 Modelling*, 2nd ed., Springer. (Forward-start factorization for exponential
 Levy models.)
+
+Heston and Bates do not have independent increments, but the CF of the
+forward return over ``[t1, t1+tau]`` is still known in closed form by
+averaging the Heston CF over the CIR marginal law of ``v(t1)``  -  see
+:func:`foureng.models.forward_cf.forward_log_return_cf` for the derivation
+(Kruse & Nogel 2005). The same ``V = S0 e^{-q t1} EuropeanPrice(...)``
+formula then applies with that forward CF in place of a Levy CF; the only
+difference is that cumulants for the COS truncation are recovered
+numerically from the forward CF rather than in closed form.
+
+Kruse, S. & Nogel, U. (2005). On the pricing of forward starting options in
+Heston's model on stochastic volatility. *Finance and Stochastics*, 9(2),
+233-250.
 """
 
 from __future__ import annotations
@@ -33,7 +46,9 @@ from __future__ import annotations
 import numpy as np
 
 from ..models.base import ForwardSpec
+from ..models.forward_cf import SV_FORWARD_MODELS, forward_log_return_cf
 from ..models.registry import MODEL_REGISTRY
+from ..utils.cumulants import cumulants_from_cf
 from .cos import cos_auto_grid, cos_prices
 
 #: Models with stationary independent increments, for which the
@@ -41,6 +56,9 @@ from .cos import cos_auto_grid, cos_prices
 LEVY_FORWARD_START_MODELS = frozenset(
     {"bsm", "kou", "merton_jd", "vg", "nig", "cgmy", "meixner", "bilateral_gamma"}
 )
+
+#: Stochastic-volatility models supported via the forward CF (Kruse & Nogel).
+SV_FORWARD_START_MODELS = SV_FORWARD_MODELS
 
 
 def levy_forward_start_price(
@@ -60,7 +78,8 @@ def levy_forward_start_price(
     Parameters
     ----------
     model :
-        Registry key; must be in :data:`LEVY_FORWARD_START_MODELS`.
+        Registry key; must be in :data:`LEVY_FORWARD_START_MODELS` or
+        :data:`SV_FORWARD_START_MODELS` (``"heston"``, ``"bates"``).
     fwd :
         Market inputs; ``fwd.T`` is ignored in favor of ``maturity``.
     params :
@@ -77,10 +96,10 @@ def levy_forward_start_price(
     N, L :
         COS grid size and truncation multiplier for the European leg.
     """
-    if model not in LEVY_FORWARD_START_MODELS:
+    if model not in LEVY_FORWARD_START_MODELS and model not in SV_FORWARD_START_MODELS:
         raise ValueError(
-            f"levy_forward_start_price: model {model!r} is not a supported Levy "
-            f"model; choose from {sorted(LEVY_FORWARD_START_MODELS)}"
+            f"levy_forward_start_price: model {model!r} is not supported; choose "
+            f"from {sorted(LEVY_FORWARD_START_MODELS | SV_FORWARD_START_MODELS)}"
         )
     if cp not in (1, -1):
         raise ValueError(f"levy_forward_start_price: cp must be +1 or -1, got {cp}")
@@ -92,13 +111,25 @@ def levy_forward_start_price(
             f"start_time={start_time}, maturity={maturity}"
         )
 
-    entry = MODEL_REGISTRY[model]
     tau = maturity - start_time
-
-    # European leg on a unit-spot asset over the remaining tenor.
     fwd_tau = ForwardSpec(S0=1.0, r=fwd.r, q=fwd.q, T=tau)
-    phi = lambda u: entry.cf(u, fwd_tau, params)  # noqa: E731
-    grid = cos_auto_grid(entry.cumulants(fwd_tau, params), N=N, L=L)
+
+    if model in SV_FORWARD_START_MODELS:
+        # weighted=True: the strike K = alpha*S_t1 makes this payoff carry
+        # an extra factor of S_t1, which is correlated with v(t1) whenever
+        # rho != 0 -- see foureng.models.forward_cf for the share-measure
+        # derivation this requires (Kruse & Nogel 2005).
+        phi = lambda u: forward_log_return_cf(  # noqa: E731
+            model, u, start_time, tau, params, weighted=True
+        )
+        cumulants = tuple(cumulants_from_cf(phi, order=4))
+        cumulants = (cumulants[0], cumulants[1], cumulants[3])
+    else:
+        entry = MODEL_REGISTRY[model]
+        phi = lambda u: entry.cf(u, fwd_tau, params)  # noqa: E731
+        cumulants = entry.cumulants(fwd_tau, params)
+
+    grid = cos_auto_grid(cumulants, N=N, L=L)
     strikes = np.array([float(alpha)])
     call = float(cos_prices(phi, fwd_tau, strikes, grid).call_prices[0])
     if cp == -1:
@@ -107,4 +138,4 @@ def levy_forward_start_price(
     return float(fwd.S0 * np.exp(-fwd.q * start_time) * call)
 
 
-__all__ = ["LEVY_FORWARD_START_MODELS", "levy_forward_start_price"]
+__all__ = ["LEVY_FORWARD_START_MODELS", "SV_FORWARD_START_MODELS", "levy_forward_start_price"]

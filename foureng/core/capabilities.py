@@ -894,20 +894,23 @@ def _model_restriction(model: str, product: str, method: str) -> str:
                 f"model={model!r} is not one of them."
             )
     if method == "forward_start_cf":
-        from foureng.pricers.forward_start import LEVY_FORWARD_START_MODELS
+        from foureng.pricers.forward_start import (
+            LEVY_FORWARD_START_MODELS,
+            SV_FORWARD_START_MODELS,
+        )
 
-        if model not in LEVY_FORWARD_START_MODELS:
-            return (
-                f"method='forward_start_cf' supports {sorted(LEVY_FORWARD_START_MODELS)}; "
-                f"model={model!r} is not one of them."
-            )
+        allowed = LEVY_FORWARD_START_MODELS | SV_FORWARD_START_MODELS
+        if model not in allowed:
+            return f"method='forward_start_cf' supports {sorted(allowed)}; model={model!r} is not one of them."
     if method == "cliquet_cf":
-        from foureng.pricers.cliquet import LEVY_CLIQUET_MODELS
+        from foureng.pricers.cliquet import LEVY_CLIQUET_MODELS, SV_CLIQUET_MODELS
 
-        if model not in LEVY_CLIQUET_MODELS:
+        allowed = LEVY_CLIQUET_MODELS | SV_CLIQUET_MODELS
+        if model not in allowed:
             return (
-                f"method='cliquet_cf' supports {sorted(LEVY_CLIQUET_MODELS)}; "
-                f"model={model!r} is not one of them."
+                f"method='cliquet_cf' supports {sorted(allowed)}; "
+                f"model={model!r} is not one of them (multiplicative payoffs are "
+                "additionally unsupported under heston/bates -- additive only)."
             )
     if method == "fader_cf":
         from foureng.pricers.fader import LEVY_FADER_MODELS

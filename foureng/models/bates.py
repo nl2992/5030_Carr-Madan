@@ -116,35 +116,45 @@ class BatesParams(ModelSpec):
 # ---------------------------------------------------------------------------
 
 
-def bates_cf(u: np.ndarray, fwd: ForwardSpec, p: BatesParams) -> np.ndarray:
-    """Bates CF of X_T = log(S_T/F_0).
+def bates_jump_log_cf(u: np.ndarray, T: float, p: BatesParams) -> np.ndarray:
+    """Log of the Merton-style compound-Poisson jump factor over horizon T.
 
-        phi_B(u) = phi_H(u) * phi_jump(u)
-
-    with
-        phi_H(u)    = :func:`heston_cf`  (PyFENG-backed Heston),
         zeta        = exp(mu_j + 0.5*sigma_j^2) - 1,
         omega_j     = -lam_j * zeta,
         phi_Y(u)    = exp(i*u*mu_j - 0.5*sigma_j^2*u^2),
-        phi_jump(u) = exp( T * ( i*u*omega_j + lam_j*(phi_Y(u) - 1) ) ).
+        log phi_jump(u) = T * ( i*u*omega_j + lam_j*(phi_Y(u) - 1) ).
 
-    The compensator makes ``E[exp(X_T)] = 1`` so ``F_0`` remains the
-    martingale of the discounted price, consistent with every other CF
-    in this project.
+    The compensator makes the jump block itself a martingale contribution,
+    independent of the horizon over which it is applied  -  reused as-is by
+    :func:`bates_cf` (horizon ``fwd.T``) and by
+    :func:`foureng.models.forward_cf.forward_log_return_cf` (horizon
+    ``tau``, the period length, since jumps are independent of the CIR
+    variance path).
     """
-    T = fwd.T
     u_c = np.asarray(u, dtype=np.complex128)
-
-    # Continuous part  -  delegates to PyFENG via heston_cf.
-    phi_H = heston_cf(u_c, fwd, p.heston_params)
-
-    # Jump part  -  Merton-style compound Poisson, log-forward convention.
     # Use expm1 to avoid cancellation when mu_j + 0.5*sig_j^2 is close to 0.
     lam_j, mu_j, sig_j = p.lam_j, p.mu_j, p.sigma_j
     zeta = np.expm1(mu_j + 0.5 * sig_j * sig_j)
     omega_j = -lam_j * zeta
     phi_Y = np.exp(1j * u_c * mu_j - 0.5 * sig_j * sig_j * u_c * u_c)
-    phi_jump = np.exp(T * (1j * u_c * omega_j + lam_j * (phi_Y - 1.0)))
+    return T * (1j * u_c * omega_j + lam_j * (phi_Y - 1.0))
+
+
+def bates_cf(u: np.ndarray, fwd: ForwardSpec, p: BatesParams) -> np.ndarray:
+    """Bates CF of X_T = log(S_T/F_0).
+
+        phi_B(u) = phi_H(u) * phi_jump(u)
+
+    with ``phi_H(u)`` the PyFENG-backed Heston CF and ``phi_jump(u)`` from
+    :func:`bates_jump_log_cf`. The compensator makes ``E[exp(X_T)] = 1`` so
+    ``F_0`` remains the martingale of the discounted price, consistent with
+    every other CF in this project.
+    """
+    u_c = np.asarray(u, dtype=np.complex128)
+
+    # Continuous part  -  delegates to PyFENG via heston_cf.
+    phi_H = heston_cf(u_c, fwd, p.heston_params)
+    phi_jump = np.exp(bates_jump_log_cf(u_c, fwd.T, p))
 
     return phi_H * phi_jump
 

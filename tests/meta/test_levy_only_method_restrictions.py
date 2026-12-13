@@ -32,8 +32,6 @@ _L10_METHOD_PRODUCT = [
 # (method, product) pairs gated on the smaller L8 LEVY_*_MODELS sets.
 _L8_METHOD_PRODUCT = [
     ("asian_cf", "asian"),
-    ("forward_start_cf", "forward_start"),
-    ("cliquet_cf", "cliquet"),
     ("fader_cf", "fader"),
     ("variance_levy_analytic", "variance_swap"),
 ]
@@ -49,6 +47,32 @@ def test_heston_not_supported_for_levy_only_methods(method, product):
     result = explain_capability("heston", product, method)
     assert result.startswith("Not supported:"), (
         f"Expected Not supported for (heston, {product}, {method}), got: {result}"
+    )
+
+
+# Methods gated on the L8 Levy set plus heston and bates (the forward CF of
+# Kruse & Nogel 2005). Other stochastic-volatility models stay unsupported.
+_L8_PLUS_SV_METHOD_PRODUCT = [
+    ("forward_start_cf", "forward_start"),
+    ("cliquet_cf", "cliquet"),
+]
+
+
+@pytest.mark.parametrize("method,product", _L8_PLUS_SV_METHOD_PRODUCT)
+@pytest.mark.parametrize(
+    "model,expected",
+    [
+        ("vg", "Supported:"),
+        ("heston", "Supported:"),
+        ("bates", "Supported:"),
+        ("ousv", "Not supported:"),
+        ("sv32", "Not supported:"),
+    ],
+)
+def test_forward_start_and_cliquet_support_levy_heston_bates_only(method, product, model, expected):
+    result = explain_capability(model, product, method)
+    assert result.startswith(expected), (
+        f"Expected {expected} for ({model}, {product}, {method}), got: {result}"
     )
 
 

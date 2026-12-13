@@ -133,6 +133,8 @@ def test_rejects_global_collar_and_unsupported_model():
         levy_cliquet_price("kou", _FWD, _KOU, _product(global_floor=0.0))
     with pytest.raises(NotImplementedError):
         levy_cliquet_price("kou", _FWD, _KOU, _product(global_cap=0.5))
-    heston = fe.HestonParams(kappa=2.0, theta=0.04, nu=0.35, rho=-0.6, v0=0.04)
+    # heston and bates are supported (additive) since the forward CF landed;
+    # other stochastic-volatility models are still rejected.
+    ousv = fe.OusvParams(sigma0=0.2, kappa=2.0, theta=0.2, nu=0.3, rho=-0.5)
     with pytest.raises(ValueError):
-        levy_cliquet_price("heston", _FWD, heston, _product())
+        levy_cliquet_price("ousv", _FWD, ousv, _product())

@@ -113,9 +113,11 @@ def test_pipeline_dispatch():
 
 
 def test_rejects_unsupported_cases():
-    heston = fe.HestonParams(kappa=2.0, theta=0.04, nu=0.35, rho=-0.6, v0=0.04)
+    # heston and bates are supported since the forward CF landed; other
+    # stochastic-volatility models are still rejected.
+    ousv = fe.OusvParams(sigma0=0.2, kappa=2.0, theta=0.2, nu=0.3, rho=-0.5)
     with pytest.raises(ValueError):
-        levy_forward_start_price("heston", _FWD, heston, alpha=1.0, start_time=_T1, maturity=_T2)
+        levy_forward_start_price("ousv", _FWD, ousv, alpha=1.0, start_time=_T1, maturity=_T2)
     with pytest.raises(ValueError):
         levy_forward_start_price("kou", _FWD, _KOU, alpha=-1.0, start_time=_T1, maturity=_T2)
     with pytest.raises(ValueError):
