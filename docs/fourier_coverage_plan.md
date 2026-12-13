@@ -23,7 +23,7 @@ Status key: `todo`, `in progress`, `done`. Each item lands on `dev` as its own c
 | B3 | Real Mellin-transform pricer behind `method="mellin"` (today it calls `conv`). | Panini & Srivastav (2004) | todo |
 | B4 | Fourier space time stepping for European, Bermudan, American and barrier options under Levy and regime-switching models. | Jackson, Jaimungal & Surkov (2008) | todo |
 | B5 | Wiener-Hopf / Spitzer methods: continuously monitored barriers and lookbacks, and fast discrete monitoring. | Fusai, Germano & Marazzina (2016) | todo |
-| B6 | Saddlepoint approximation for far-wing prices and tail probabilities. | Rogers & Zane (1999); Carr & Madan (2009) | todo |
+| B6 | Saddlepoint approximation for far-wing prices and tail probabilities. | Rogers & Zane (1999); Carr & Madan (2009) | done |
 | B7 | Density, quantile and moment recovery from the CF. | Fang & Oosterlee (2008) | done |
 
 ## Part C: product coverage

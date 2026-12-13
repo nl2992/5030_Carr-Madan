@@ -214,6 +214,12 @@ from .pricers.proj import (
     proj_swing_price,
 )
 from .pricers.sabr import sabr_hagan_price_at_strikes
+from .pricers.saddlepoint import (
+    cf_saddlepoint_price_at_strikes,
+    cf_saddlepoint_tail_probability,
+    saddlepoint_price_at_strikes,
+    saddlepoint_tail_probability,
+)
 from .pricers.sinc import sinc_price_at_strikes, sinc_smile
 from .pricers.swift import swift_price_at_strikes
 from .products.chooser import ChooserOption
@@ -273,6 +279,10 @@ from .utils.spectral_filters import COSFilterSpec, cos_filter_weights
 
 __all__ = [
     "ReturnMoments",
+    "cf_saddlepoint_price_at_strikes",
+    "cf_saddlepoint_tail_probability",
+    "saddlepoint_price_at_strikes",
+    "saddlepoint_tail_probability",
     "cf_cdf",
     "cf_density",
     "cf_moments",
