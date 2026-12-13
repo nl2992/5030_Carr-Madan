@@ -49,6 +49,17 @@ from .analytics.bsm_greeks import (
 )
 from .analytics.bsm_quanto import bsm_quanto_forward, bsm_quanto_option
 from .analytics.bsm_variance import bsm_variance_option_integrated, bsm_variance_swap
+from .analytics.distribution import (
+    ReturnMoments,
+    cf_cdf,
+    cf_density,
+    cf_moments,
+    cf_quantile,
+    return_cdf,
+    return_density,
+    return_moments,
+    return_quantile,
+)
 from .analytics.levy_credit import (
     cds_par_spread_from_survival,
     levy_cds_spread,
@@ -261,6 +272,15 @@ from .utils.grids import (
 from .utils.spectral_filters import COSFilterSpec, cos_filter_weights
 
 __all__ = [
+    "ReturnMoments",
+    "cf_cdf",
+    "cf_density",
+    "cf_moments",
+    "cf_quantile",
+    "return_cdf",
+    "return_density",
+    "return_moments",
+    "return_quantile",
     "__version__",
     # base
     "ForwardSpec",

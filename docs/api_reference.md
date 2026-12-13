@@ -147,6 +147,18 @@ Each model exposes a cumulant function that returns the first four log-return cu
 | `hw_hybrid_cumulants` | Equity + Hull-White hybrid (base cumulants shifted by the bond variance V_P) |
 | `hw_bond_variance` | Integrated Hull-White bond-price variance V_P(a, sigma_r, T) with the Ho-Lee small-a limit |
 
+### Return distribution from the CF
+
+The density, distribution function, quantiles and moments of the log return `X = log(S_T / F_0)` (Fang and Oosterlee 2008 cosine expansion). Spot quantiles are `fwd.F0 * np.exp(x_q)`.
+
+| Function | Inputs | Purpose |
+|----------|--------|---------|
+| `return_density(model, x, fwd, params, N=4096, L=12.0)` | model key, points, market inputs | Density of `X` at `x`, on the cumulant-sized interval. |
+| `return_cdf(model, x, fwd, params, N=4096, L=12.0)` | model key, points, market inputs | `P(X <= x)`, from the integrated cosine series. |
+| `return_quantile(model, q, fwd, params, N=4096, L=12.0)` | model key, levels in (0, 1), market inputs | Quantiles of `X` by Brent's method on the distribution function. |
+| `return_moments(model, fwd, params)` | model key, market inputs | `ReturnMoments`: mean, variance, skewness, excess kurtosis and the first four cumulants. |
+| `cf_density(phi, x, a, b, N=4096)`, `cf_cdf(...)`, `cf_quantile(phi, q, a, b, N=4096)`, `cf_moments(phi, radius=0.25, M=64)` | any CF, interval | The same for a CF outside the registry. |
+
 ### Miscellaneous model helpers
 
 | Function | Purpose |
