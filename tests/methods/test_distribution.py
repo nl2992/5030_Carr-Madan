@@ -16,7 +16,7 @@ import warnings
 import numpy as np
 import pytest
 from numpy.testing import assert_allclose
-from scipy.integrate import IntegrationWarning, quad
+from scipy.integrate import IntegrationWarning, quad, trapezoid
 from scipy.stats import norm
 
 import foureng as fe
@@ -95,8 +95,8 @@ def test_survival_matches_strike_slope_of_call_prices(model, params):
 def test_density_integrates_to_one_and_is_a_martingale(model, params):
     x = np.linspace(-4.0, 3.0, 70_001)
     f = fe.return_density(model, x, _FWD, params)
-    assert np.trapezoid(f, x) == pytest.approx(1.0, abs=1e-5)
-    assert np.trapezoid(f * np.exp(x), x) == pytest.approx(1.0, abs=1e-4)
+    assert trapezoid(f, x) == pytest.approx(1.0, abs=1e-5)
+    assert trapezoid(f * np.exp(x), x) == pytest.approx(1.0, abs=1e-4)
 
 
 @pytest.mark.parametrize("model,params", _CASES)
