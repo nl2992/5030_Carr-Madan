@@ -30,7 +30,7 @@ Status key: `todo`, `in progress`, `done`. Each item lands on `dev` as its own c
 
 | ID | Item | Reference | Status |
 |----|------|-----------|--------|
-| C1 | Greeks through `price_strip` and `price`: delta, gamma and parameter sensitivities, reusing `cf_and_gradient`. | | todo |
+| C1 | Greeks through `price_strip` and `price`: delta, gamma and parameter sensitivities, reusing `cf_and_gradient`. Shipped as `greeks_strip`, a separate entry point, so `price_strip` keeps its return type. | | done |
 | C2 | Forward-start and cliquet options under Heston and Bates from the forward CF. | Kruse & Nogel (2005) | done |
 | C3 | Asians, lookbacks, double barriers and faders under Heston and Bates through the variance-chain engine. | Cui, Kirkby & Nguyen (2018) | todo |
 | C4 | Variance options and VIX options under Heston. | Sepp (2008) | todo |

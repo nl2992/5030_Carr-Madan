@@ -77,6 +77,7 @@ from .greeks import (
     cos_parameter_sensitivity,
     cos_price_and_greeks,
 )
+from .greeks.strip_greeks import StripGreeks, greeks_strip
 from .iv.implied_vol import (
     BSInputs,
     bs_price_from_fwd,
@@ -279,6 +280,8 @@ from .utils.spectral_filters import COSFilterSpec, cos_filter_weights
 
 __all__ = [
     "ReturnMoments",
+    "StripGreeks",
+    "greeks_strip",
     "cf_saddlepoint_price_at_strikes",
     "cf_saddlepoint_tail_probability",
     "saddlepoint_price_at_strikes",

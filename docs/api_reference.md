@@ -363,6 +363,8 @@ The density, distribution function, quantiles and moments of the log return `X =
 
 | Name | Type | Description |
 |------|------|-------------|
+| `greeks_strip(model, strikes, fwd, params, cp=1, grid=None, N=1024, L=12.0)` | function | Price, delta, gamma and the sensitivity to every model parameter for a strip of any registry model, from one COS grid. Returns `StripGreeks`. Parameter sensitivities use the analytic CF gradient for `bsm, merton_jd, kou, vg, nig, cgmy, heston, bates` and central differences of the CF otherwise (`StripGreeks.analytic` says which). |
+| `StripGreeks` | dataclass | `strikes`, `cp`, `price`, `delta`, `gamma`, `sensitivities` (dict keyed by parameter name; `"sigma"` is vega under BSM) and `analytic`. |
 | `COSGreeks` | dataclass | Delta, gamma, and vega computed via the COS method. |
 | `cos_price_and_greeks(phi, fwd, strikes, grid)` | function | Returns prices and `COSGreeks` in a single pass. |
 | `cos_delta_gamma(phi, fwd, strikes, grid)` | function | Returns delta and gamma arrays from the COS expansion. |
