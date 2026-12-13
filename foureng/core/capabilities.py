@@ -121,12 +121,27 @@ METHOD_REGISTRY: dict[str, MethodSpec] = {
     ),
     "conv": MethodSpec(
         requires_cf=True,
+        supports_products=frozenset({"european", "bermudan"}),
+        supports_exercise=frozenset({"european", "bermudan"}),
+        supports_path_dependent=False,
+        notes=(
+            "CONV / damped FFT convolution (Lord, Fang, Bervoets & Oosterlee 2008). "
+            "European calls/puts work for any CF-equipped model (a single step with "
+            "the model CF over T). Bermudan calls/puts on an exercise-date schedule "
+            "back up the value grid one FFT convolution per step against the "
+            "transition CF; requires i.i.d. increments, so it is restricted to the "
+            "1-D Levy family for the Bermudan route."
+        ),
+    ),
+    "gil_pelaez": MethodSpec(
+        requires_cf=True,
         supports_products=frozenset({"european"}),
         supports_exercise=frozenset({"european"}),
         supports_path_dependent=False,
         notes=(
-            "CONV-style Fourier probability inversion for European calls/puts. "
-            "First implementation covers terminal vanilla payoffs for CF-equipped models."
+            "Trapezoid-rule Gil-Pelaez inversion of the risk-neutral share and cash "
+            "probabilities for European calls/puts. This is what method='conv' named "
+            "before the true CONV method (Lord et al. 2008) took that name."
         ),
     ),
     "mellin": MethodSpec(
@@ -136,7 +151,7 @@ METHOD_REGISTRY: dict[str, MethodSpec] = {
         supports_path_dependent=False,
         notes=(
             "European Mellin-method façade for VG, NIG, FMLS, and bilateral gamma. "
-            "First slice uses validated transform inversion pending model-specific contours."
+            "First slice uses validated Gil-Pelaez inversion pending model-specific contours."
         ),
     ),
     "swift": MethodSpec(
@@ -777,7 +792,8 @@ def _product_hint(model: str, product: str, method: str) -> str:
         "bermudan": (
             "Bermudan early-exercise requires backward induction. "
             "Use `cos_bermudan` (1-D Levy models), `cos_ctmc` (heston, bates, "
-            "regime_switching), `proj` (1-D Levy puts), or `monte_carlo`."
+            "regime_switching), `proj` (1-D Levy puts), `conv` (1-D Levy calls/puts), "
+            "or `monte_carlo`."
         ),
         "american": (
             "American exercise requires backward induction. Use `cos_american` "
@@ -842,8 +858,9 @@ def _model_restriction(model: str, product: str, method: str) -> str:
 
     # Methods restricted to the 1-D Levy family in cos_bermudan._SUPPORTED_MODELS
     # (bsm, vg, cgmy, nig, kou, merton_jd, bilateral_gamma, generalized_hyperbolic,
-    # fmls, meixner). 'proj' Europeans work for every CF-equipped model; only its
-    # Bermudan-put route is Levy-only, so it is gated here on product=='bermudan'.
+    # fmls, meixner). 'proj' and 'conv' Europeans work for every CF-equipped model;
+    # only their Bermudan routes are Levy-only (i.i.d. increments), so those are
+    # gated here on product=='bermudan'.
     _levy_l10_methods = {
         "hilbert_barrier",
         "hilbert_lookback",
@@ -856,7 +873,7 @@ def _model_restriction(model: str, product: str, method: str) -> str:
         "cos_bermudan",
         "cos_american",
     }
-    if method in _levy_l10_methods or (method == "proj" and product == "bermudan"):
+    if method in _levy_l10_methods or (method in {"proj", "conv"} and product == "bermudan"):
         from foureng.pricers.cos_bermudan import _SUPPORTED_MODELS as _levy_l10_models
 
         if model not in _levy_l10_models:

@@ -144,6 +144,7 @@ from .pricers.carr_madan import carr_madan_fft_prices, carr_madan_price_at_strik
 from .pricers.cliquet import levy_cliquet_price
 from .pricers.contour import contour_price_at_strikes
 from .pricers.conv import conv_price_at_strikes
+from .pricers.conv_lord import conv_lord_auto_grid, conv_lord_price, conv_lord_price_at_strikes
 from .pricers.cos import (
     COSPolicyDecision,
     COSResult,
@@ -182,6 +183,7 @@ from .pricers.fourier_2d import (
 )
 from .pricers.frft import frft_price_at_strikes, frft_prices
 from .pricers.geometric_asian import levy_geometric_asian_price
+from .pricers.gil_pelaez import gil_pelaez_price_at_strikes
 from .pricers.hilbert import hilbert_itm_probabilities, hilbert_price_at_strikes
 from .pricers.hilbert_exotics import hilbert_barrier_price, hilbert_lookback_price
 from .pricers.lattice import LatticeGrid, bsm_lattice_price, bsm_lattice_price_at_strikes
@@ -246,10 +248,12 @@ from .surface.model_calibration import CalibrationFit, MarketQuotes, calibrate
 from .utils.grids import (
     ContourGrid,
     CONVGrid,
+    ConvLordGrid,
     COSGrid,
     COSGridPolicy,
     FFTGrid,
     FRFTGrid,
+    GilPelaezGrid,
     HilbertGrid,
     ProjGrid,
     SincGrid,
@@ -375,6 +379,8 @@ __all__ = [
     "FRFTGrid",
     "HilbertGrid",
     "CONVGrid",
+    "GilPelaezGrid",
+    "ConvLordGrid",
     "LatticeGrid",
     "PDEGrid",
     # pricers
@@ -389,6 +395,10 @@ __all__ = [
     "carr_madan_fft_prices",
     "contour_price_at_strikes",
     "conv_price_at_strikes",
+    "gil_pelaez_price_at_strikes",
+    "conv_lord_price_at_strikes",
+    "conv_lord_price",
+    "conv_lord_auto_grid",
     "CTMCGrid",
     "ctmc_american_price",
     "ctmc_european_price",

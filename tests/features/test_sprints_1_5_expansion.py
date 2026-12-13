@@ -92,16 +92,16 @@ def test_proj_european_matches_cos_baseline_for_bsm():
     assert_allclose(proj, cos, atol=2e-4, rtol=2e-5)
 
 
-def test_mellin_facade_matches_conv_for_vg():
+def test_mellin_facade_matches_gil_pelaez_for_vg():
     fwd = fe.ForwardSpec(S0=100.0, r=0.01, q=0.0, T=0.75)
     params = fe.VGParams(sigma=0.12, nu=0.2, theta=-0.1)
     strikes = np.array([90.0, 100.0, 110.0])
-    grid = fe.CONVGrid(N=4096, u_max=180.0)
+    grid = fe.GilPelaezGrid(N=4096, u_max=180.0)
 
     mellin = fe.price_strip("vg", "mellin", strikes, fwd, params, grid=grid)
-    conv = fe.price_strip("vg", "conv", strikes, fwd, params, grid=grid)
+    gp = fe.price_strip("vg", "gil_pelaez", strikes, fwd, params, grid=grid)
 
-    assert_allclose(mellin, conv, atol=1e-12, rtol=1e-12)
+    assert_allclose(mellin, gp, atol=1e-12, rtol=1e-12)
 
 
 def test_sabr_hagan_beta_one_zero_nu_reduces_to_bsm():

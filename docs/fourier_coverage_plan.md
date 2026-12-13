@@ -19,7 +19,7 @@ Status key: `todo`, `in progress`, `done`. Each item lands on `dev` as its own c
 | ID | Item | Reference | Status |
 |----|------|-----------|--------|
 | B1 | Public `method="lewis"` (already implemented, only reachable as a fallback). | Lewis (2001) | done |
-| B2 | True CONV engine (FFT convolution) for Europeans and Bermudans. The current `conv` (a Gil-Pelaez probability inversion) moves to `method="gil_pelaez"`. | Lord, Fang, Bervoets & Oosterlee (2008) | in progress |
+| B2 | True CONV engine (FFT convolution) for Europeans and Bermudans. The current `conv` (a Gil-Pelaez probability inversion) moves to `method="gil_pelaez"`. | Lord, Fang, Bervoets & Oosterlee (2008) | done |
 | B3 | Real Mellin-transform pricer behind `method="mellin"` (today it calls `conv`). | Panini & Srivastav (2004) | todo |
 | B4 | Fourier space time stepping for European, Bermudan, American and barrier options under Levy and regime-switching models. | Jackson, Jaimungal & Surkov (2008) | todo |
 | B5 | Wiener-Hopf / Spitzer methods: continuously monitored barriers and lookbacks, and fast discrete monitoring. | Fusai, Germano & Marazzina (2016) | todo |

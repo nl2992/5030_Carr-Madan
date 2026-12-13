@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- `method="conv"` is now the CONV method of Lord, Fang, Bervoets and Oosterlee (2008): a damped FFT convolution of the value grid with the characteristic function. Europeans work for every model and agree with the contour engine to about 5e-6. Bermudan calls and puts (`price(BermudanOption(...), model, "conv", ...)`) work for the 1-D Lévy models and agree with the exact COS Bermudan to 4e-7 relative, in 15 to 30 ms. New: `ConvLordGrid`, `conv_lord_price_at_strikes`, `conv_lord_price`, `conv_lord_auto_grid`.
+
+### Changed
+
+- The Gil-Pelaez probability inversion that used to run under `method="conv"` is now `method="gil_pelaez"` (`gil_pelaez_price_at_strikes`, `GilPelaezGrid`). `CONVGrid` and `conv_price_at_strikes` remain as aliases, and `method="conv"` called with a `CONVGrid` still returns the old Gil-Pelaez prices with a `DeprecationWarning`. Called without a grid, `method="conv"` now runs the new engine, so prices can move by about 1e-6.
+
 ## 0.24.0 - 2026-12-10
 
 ### Added

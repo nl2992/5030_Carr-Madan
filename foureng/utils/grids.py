@@ -87,13 +87,17 @@ class FRFTGrid:
 
 
 @dataclass(frozen=True)
-class CONVGrid:
-    """Fourier-inversion grid for the CONV-style European pricer.
+class GilPelaezGrid:
+    """Fourier-inversion grid for the Gil-Pelaez European pricer (``method="gil_pelaez"``).
 
-    The first implementation uses the probability-transform form behind
-    convolution/Fourier European pricing: two one-dimensional inversions for
-    the share and cash probabilities.  ``N`` controls the number of positive
-    frequency nodes and ``u_max`` the integration cutoff.
+    Trapezoid-rule quadrature over two one-dimensional Gil-Pelaez inversions
+    (the share and cash probabilities).  ``N`` controls the number of
+    positive frequency nodes and ``u_max`` the integration cutoff.
+
+    This class was previously named ``CONVGrid``; that name is kept as a
+    deprecated alias (see :data:`CONVGrid`) since ``method="conv"`` now names
+    the true CONV method of Lord, Fang, Bervoets & Oosterlee (2008), which
+    uses :class:`ConvLordGrid` instead.
     """
 
     N: int = 4096
@@ -101,10 +105,60 @@ class CONVGrid:
 
     def u(self) -> np.ndarray:
         if self.N < 2:
-            raise ValueError("CONVGrid: N must be at least 2")
+            raise ValueError("GilPelaezGrid: N must be at least 2")
         if self.u_max <= 0.0:
-            raise ValueError("CONVGrid: u_max must be > 0")
+            raise ValueError("GilPelaezGrid: u_max must be > 0")
         return np.linspace(1e-10, self.u_max, self.N)
+
+
+# Deprecated alias: ``method="conv"`` used to be this probability-inversion
+# grid; the name now belongs to the true CONV method (Lord et al. 2008) and
+# this class lives on as ``GilPelaezGrid`` for ``method="gil_pelaez"``.
+CONVGrid = GilPelaezGrid
+
+
+@dataclass(frozen=True)
+class ConvLordGrid:
+    """Uniform grid for the true CONV method (Lord, Fang, Bervoets & Oosterlee 2008).
+
+    The state variable is ``x = log(S_t / F_t)`` on the uniform, periodic FFT
+    domain ``x_j = a + j*dx`` for ``j = 0, ..., N-1`` with ``dx = (b-a)/N``.
+    The conjugate frequency grid follows the Nyquist relation ``dx*du =
+    2*pi/N`` (``u = 2*pi*fftfreq(N, dx)``, wrapped to ``[-pi/dx, pi/dx)`` the
+    way ``numpy.fft`` expects it).
+
+    Parameters
+    ----------
+    N : int
+        FFT grid size (a power of two is fastest).
+    a, b : float
+        Domain bounds for ``x``; sized from the model cumulants at maturity
+        by :func:`~foureng.pricers.conv_lord.conv_lord_auto_grid`.
+    alpha : float
+        Damping magnitude (Lord et al. 2008, section 3). The pricer applies
+        the sign from ``cp`` (``+alpha`` for calls, whose payoff grows like
+        ``e^x``; ``-alpha`` for puts, whose payoff is bounded but does not
+        decay towards ``x -> -inf`` without damping).
+    """
+
+    N: int = 4096
+    a: float = -2.5
+    b: float = 2.5
+    alpha: float = 1.5
+
+    @property
+    def dx(self) -> float:
+        if self.N < 2:
+            raise ValueError("ConvLordGrid: N must be at least 2")
+        if self.b <= self.a:
+            raise ValueError("ConvLordGrid: b must be > a")
+        return (self.b - self.a) / self.N
+
+    def x(self) -> np.ndarray:
+        return self.a + np.arange(self.N) * self.dx
+
+    def u(self) -> np.ndarray:
+        return 2.0 * np.pi * np.fft.fftfreq(self.N, d=self.dx)
 
 
 @dataclass(frozen=True)

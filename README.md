@@ -24,7 +24,7 @@
   <a href="#-citation">Citation</a>
 </p>
 
-<p><i>27 models (+3 two-asset) · 14 Fourier engines · 24 products · CF-gradient calibration · 2,500+ tests</i></p>
+<p><i>27 models (+3 two-asset) · 15 Fourier engines · 24 products · CF-gradient calibration · 2,500+ tests</i></p>
 
 </div>
 
@@ -56,7 +56,7 @@ Full history: [CHANGELOG.md](https://github.com/nl2992/fourier-option-pricer/blo
 
 ## ✨ Highlights
 
-- **One call, any model, any engine.** `price_strip(model, method, strikes, fwd, params)` prices a whole strip. Swap `"heston"` for any of 27 models, or `"cos_improved"` for any of 14 engines, and nothing else changes.
+- **One call, any model, any engine.** `price_strip(model, method, strikes, fwd, params)` prices a whole strip. Swap `"heston"` for any of 27 models, or `"cos_improved"` for any of 15 engines, and nothing else changes.
 - **Machine-precision Europeans.** The improved COS truncation (Junike & Pankrashkin 2022; Junike 2024) and an original adaptive spectral-filter extension reach errors of 1e-9 to 1e-12 in under a millisecond.
 - **Exotics from the same CF.** Americans, Bermudans, discrete barriers and lookbacks, arithmetic Asians, step, swing and fader options, cliquets and variance swaps run under Lévy models. Bermudans, Americans and barriers also run under Heston, Bates and regime switching.
 - **Two-asset options.** Spreads, exchange options and calls or puts on the max or min of two assets, priced by 2-D Fourier inversion.
@@ -107,7 +107,8 @@ Or open the [demo notebook in Colab](https://colab.research.google.com/github/nl
 | SWIFT | `swift` | Shannon-wavelet projection (Ortiz-Gracia & Oosterlee 2016) | exponential in `m` |
 | Optimal contour | `contour` | Lord-Kahl contour with double-exponential quadrature; full *relative* accuracy deep OTM | double-exponential |
 | Lewis | `lewis` | Parseval contour integral (Lewis 2001), adaptive exp-sinh quadrature | spectral |
-| CONV | `conv` | Probability-transform Fourier inversion | algebraic |
+| CONV | `conv` | Damped FFT convolution of the value grid with the CF (Lord, Fang, Bervoets & Oosterlee 2008), Europeans and Bermudans | second order |
+| Gil-Pelaez | `gil_pelaez` | Trapezoid inversion of the share and cash probabilities | algebraic |
 | PROJ | `proj` | B-spline frame projection (Kirkby 2015/2017): Europeans, Bermudans, barriers, Asian CV | polynomial |
 | 2-D Fourier | `fourier_2d` | Joint-CF inversion for two-asset options (Hurd & Zhou 2010) | exponential |
 | COS + variance chain | `cos_ctmc` | COS in log-price, Markov chain in variance, for SV exotics (Cui, Kirkby & Nguyen 2018) | exponential in N |
@@ -347,7 +348,7 @@ ruff check foureng/ tests/ && python -m mypy foureng
 
 ## 🗺️ Roadmap
 
-- [x] Fourier Europeans across 27 models with 14 engines
+- [x] Fourier Europeans across 27 models with 15 engines
 - [x] Lévy exotics: Americans, barriers, lookbacks, Asians, step, swing, fader, cliquet, CDS
 - [x] Stochastic-volatility exotics with COS plus a variance chain
 - [x] Two-asset options by 2-D Fourier inversion

@@ -42,8 +42,8 @@ _BASELINE_API = {
     # pipeline dispatchers
     "price", "price_strip",
     # grid objects
-    "CONVGrid", "COSGrid", "COSGridPolicy", "FFTGrid", "FRFTGrid",
-    "LatticeGrid", "PDEGrid", "ProjGrid",
+    "CONVGrid", "ConvLordGrid", "GilPelaezGrid", "COSGrid", "COSGridPolicy",
+    "FFTGrid", "FRFTGrid", "LatticeGrid", "PDEGrid", "ProjGrid",
     # grid builders
     "cos_auto_grid", "cos_improved_grid", "proj_auto_grid",
     "recommended_cos_policy",
@@ -54,7 +54,9 @@ _BASELINE_API = {
     "cos_prices",
     # Fourier pricers
     "carr_madan_fft_prices", "carr_madan_price_at_strikes",
-    "conv_price_at_strikes", "filtered_cos_prices",
+    "conv_price_at_strikes", "gil_pelaez_price_at_strikes",
+    "conv_lord_price_at_strikes", "conv_lord_price", "conv_lord_auto_grid",
+    "filtered_cos_prices",
     "frft_price_at_strikes", "frft_prices",
     "lewis_call_prices", "lewis_prices",
     "mellin_price_at_strikes",

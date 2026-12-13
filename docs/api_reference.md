@@ -174,7 +174,8 @@ Each model exposes a cumulant function that returns the first four log-return cu
 | `COSGridPolicy` | `N_base`, `L_base`, `overrides` | Policy-based COS grid selector. |
 | `FFTGrid` | `N`, `eta`, `alpha` | Carr-Madan FFT grid. |
 | `FRFTGrid` | `N`, `eta`, `alpha`, `lambda_` | FRFT grid. |
-| `CONVGrid` | `N`, `L` | CONV method grid. |
+| `ConvLordGrid` | `N`, `a`, `b`, `alpha` | Uniform FFT grid for the CONV method (`method="conv"`); `alpha` is the damping magnitude, its sign is set from `cp`. Built from cumulants by `conv_lord_auto_grid`. |
+| `GilPelaezGrid` | `N`, `u_max` | Positive-frequency trapezoid grid for `method="gil_pelaez"` and `method="mellin"`. `CONVGrid` is a deprecated alias. |
 | `LatticeGrid` | `n_steps` | Binomial/trinomial lattice grid. |
 | `PDEGrid` | `n_steps`, `n_spot`, `theta` | Finite-difference PDE grid. |
 | `ProjGrid` | `N`, `alph`, `order` | PROJ frame-projection grid (Haar/linear/quadratic/cubic B-spline). |
@@ -222,7 +223,10 @@ Each model exposes a cumulant function that returns the first four log-return cu
 | `frft_price_at_strikes(phi, fwd, grid, strikes, window_factor=...)` | CF, `FRFTGrid`, forward spec, strikes | FRFT pricer interpolated to specific strikes. |
 | `lewis_prices(cf, strikes, spot, texp, cp=..., intr=..., ...)` | CF, forward spec, strikes | Lewis (2001) call/put integral formula; also `method="lewis"` in `price_strip`. |
 | `lewis_call_prices(cf, strikes, spot, texp, intr=..., divr=..., method="de", ...)` | CF, forward spec, strikes | Lewis pricer returning call prices, fixed contour height `c=1/2`. Default `method="de"` is adaptive exp-sinh double-exponential quadrature scaled to the model's variance (accurate to ~1e-8 or better absolute from T=0.1y to 5y); `"trapz"`/`"quad"` remain as legacy fixed-grid options. |
-| `conv_price_at_strikes(phi, fwd, grid, strikes, cp=...)` | CF, `CONVGrid`, forward spec, strikes | CONV method (Lord et al. 2008) evaluated at specific strikes. |
+| `conv_lord_price_at_strikes(phi, fwd, grid, strikes, cp=1)` | CF, forward spec, `ConvLordGrid`, strikes | CONV method (Lord, Fang, Bervoets & Oosterlee 2008; `method="conv"`): damped FFT convolution of the payoff with the CF, one step over `T`. Any CF model. |
+| `conv_lord_price(model, fwd, params, product, grid=None)` | 1-D Lévy model key, `BermudanOption` | CONV Bermudan call or put by backward FFT convolution; also `method="conv"` in `price` for a `BermudanOption`. |
+| `conv_lord_auto_grid(cumulants, N=16384, L=12.0, alpha=1.5)` | cumulants | `ConvLordGrid` sized from the cumulants. |
+| `gil_pelaez_price_at_strikes(phi, fwd, grid, strikes, cp=1)` | CF, forward spec, `GilPelaezGrid`, strikes | Trapezoid-rule Gil-Pelaez inversion of the share and cash probabilities (`method="gil_pelaez"`). Up to 0.24 this was `method="conv"`; `conv_price_at_strikes` remains as a deprecated alias. |
 | `mellin_price_at_strikes(phi, fwd, strikes, cp=..., grid=...)` | CF, forward spec, strikes | Mellin-transform pricer evaluated at specific strikes. |
 | `hilbert_price_at_strikes(phi, fwd, strikes, cp=1, grid=None)` | CF, forward spec, strikes | Feng-Linetsky (2008) Hilbert-transform pricer; exponentially convergent Gil-Pelaez probabilities. |
 | `sinc_price_at_strikes(phi, fwd, strikes, cumulants, cp=1, grid=None)` | CF, forward spec, strikes, cumulants | SINC (Baschetti et al. 2022; `method="sinc"`): odd-frequency sign-function expansion on a density-sized window. Identical to the half-integer Hilbert sum with `h = 2 pi / X_c`, but sizes the window from the cumulants, so it needs 10-40x fewer terms than the fixed Hilbert default. |

@@ -29,7 +29,7 @@ from .mc.engine import MCSpec, mc_price
 from .models.base import ForwardSpec
 from .models.registry import MODEL_REGISTRY
 from .pricers.carr_madan import carr_madan_price_at_strikes
-from .pricers.conv import conv_price_at_strikes
+from .pricers.conv_lord import conv_lord_auto_grid, conv_lord_price_at_strikes
 from .pricers.cos import (
     cos_adaptive_decision,
     cos_auto_grid,
@@ -39,6 +39,7 @@ from .pricers.cos import (
 from .pricers.cos_bermudan import cos_bermudan_price
 from .pricers.filtered_cos import filtered_cos_prices
 from .pricers.frft import frft_price_at_strikes
+from .pricers.gil_pelaez import gil_pelaez_price_at_strikes
 from .pricers.hilbert import hilbert_price_at_strikes
 from .pricers.lattice import LatticeGrid, bsm_lattice_price, bsm_lattice_price_at_strikes
 from .pricers.lewis import lewis_call_prices
@@ -51,7 +52,7 @@ from .pricers.proj import (
     proj_european_price_at_strikes,
 )
 from .pricers.sabr import sabr_hagan_price_at_strikes
-from .utils.grids import CONVGrid, COSGrid, COSGridPolicy, FFTGrid, HilbertGrid
+from .utils.grids import ConvLordGrid, COSGrid, COSGridPolicy, FFTGrid, GilPelaezGrid, HilbertGrid
 from .utils.spectral_filters import COSFilterSpec
 from .utils.validity import assert_alpha_valid
 
@@ -199,8 +200,13 @@ def price_strip(
         Characteristic-function engines:
         ``"cos"`` / ``"cos_improved"`` / ``"cos_filtered"`` (Fang-Oosterlee 2008
         and the adaptive/filtered extensions), ``"carr_madan"`` (FFT, 1999),
-        ``"frft"`` (Chourdakis 2004), ``"conv"`` (Fourier inversion),
-        ``"mellin"`` (Mellin transform, selected Lévy models), ``"hilbert"``
+        ``"frft"`` (Chourdakis 2004), ``"conv"`` (the true CONV method: damped
+        FFT convolution of the value grid against the transition CF, Lord,
+        Fang, Bervoets & Oosterlee 2008), ``"gil_pelaez"`` (trapezoid-rule
+        Gil-Pelaez inversion of the share/cash probabilities; this is what
+        ``"conv"`` named before the true CONV method was added), ``"mellin"``
+        (Mellin transform, selected Lévy models; currently a Gil-Pelaez
+        façade), ``"hilbert"``
         (Feng-Linetsky 2008 discrete Hilbert transform), ``"sinc"`` (SINC,
         Baschetti et al. 2022: the same odd-frequency sum on a
         density-sized window, few terms), ``"swift"`` (Shannon-wavelet
@@ -220,12 +226,15 @@ def price_strip(
         Forward spec and model-specific parameter dataclass.
     grid :
         Grid object appropriate to ``method`` — :class:`FFTGrid` for
-        ``"carr_madan"``, :class:`FRFTGrid` for ``"frft"``, :class:`CONVGrid`
-        for ``"conv"``, :class:`COSGrid` for ``"cos"`` (with
+        ``"carr_madan"``, :class:`FRFTGrid` for ``"frft"``,
+        :class:`~foureng.utils.grids.ConvLordGrid` for ``"conv"``,
+        :class:`~foureng.utils.grids.GilPelaezGrid` for ``"gil_pelaez"`` and
+        ``"mellin"``, :class:`COSGrid` for ``"cos"`` (with
         :class:`COSGridPolicy` also accepted by ``"cos_improved"`` /
         ``"cos_filtered"``), :class:`LatticeGrid` / :class:`PDEGrid` for the
         BSM baselines. If ``None``, a sensible engine-specific grid is built
-        (e.g. ``cos_auto_grid`` / ``proj_auto_grid`` from the model cumulants).
+        (e.g. ``cos_auto_grid`` / ``proj_auto_grid`` / ``conv_lord_auto_grid``
+        from the model cumulants).
     cp :
         ``+1`` calls, ``-1`` puts. The CF engines return calls and apply
         put-call parity internally where needed.
@@ -279,16 +288,39 @@ def price_strip(
 
     phi = _cf_for(model, fwd, params)
 
+    if method == "conv" and isinstance(grid, GilPelaezGrid):
+        # Up to 0.24, method="conv" was the Gil-Pelaez inversion and took a
+        # CONVGrid (now an alias of GilPelaezGrid). Callers that still pass
+        # that grid get the old numbers, with a pointer to the new name.
+        warnings.warn(
+            "method='conv' with a CONVGrid/GilPelaezGrid runs the Gil-Pelaez inversion "
+            "for backward compatibility; use method='gil_pelaez' for that, or pass a "
+            "ConvLordGrid (or no grid) for the CONV method of Lord et al. (2008).",
+            DeprecationWarning,
+            stacklevel=2,
+        )
+        method = "gil_pelaez"
+
     if method == "conv":
-        conv_grid = grid if isinstance(grid, CONVGrid) else CONVGrid()
-        return np.asarray(conv_price_at_strikes(phi, fwd, conv_grid, K, cp=cp), dtype=np.float64)
+        conv_grid = grid if isinstance(grid, ConvLordGrid) else None
+        if conv_grid is None:
+            conv_grid = conv_lord_auto_grid(MODEL_REGISTRY[model].cumulants(fwd, params))
+        return np.asarray(
+            conv_lord_price_at_strikes(phi, fwd, conv_grid, K, cp=cp), dtype=np.float64
+        )
+
+    if method == "gil_pelaez":
+        gp_grid = grid if isinstance(grid, GilPelaezGrid) else GilPelaezGrid()
+        return np.asarray(
+            gil_pelaez_price_at_strikes(phi, fwd, gp_grid, K, cp=cp), dtype=np.float64
+        )
 
     if method == "mellin":
         if model not in MELLIN_SUPPORTED_MODELS:
             raise ValueError(
                 f"method='mellin' is currently supported for {sorted(MELLIN_SUPPORTED_MODELS)}"
             )
-        mellin_grid = grid if isinstance(grid, CONVGrid) else None
+        mellin_grid = grid if isinstance(grid, GilPelaezGrid) else None
         return mellin_price_at_strikes(phi, fwd, K, cp=cp, grid=mellin_grid)
 
     if method == "swift":
@@ -560,8 +592,9 @@ def price_strip(
 
     raise ValueError(
         f"unknown method {method!r}; choose 'cos' | 'cos_improved' | 'cos_filtered' | "
-        "'carr_madan' | 'frft' | 'conv' | 'mellin' | 'swift' | 'sinc' | 'contour' | "
-        "'hilbert' | 'proj' | 'lattice' | 'pde_fd' | 'ctmc' | 'sabr_hagan' | 'pyfeng_fft'"
+        "'carr_madan' | 'frft' | 'conv' | 'gil_pelaez' | 'mellin' | 'swift' | 'sinc' | "
+        "'contour' | 'hilbert' | 'proj' | 'lattice' | 'pde_fd' | 'ctmc' | 'sabr_hagan' | "
+        "'pyfeng_fft'"
     )
 
 
@@ -624,6 +657,19 @@ def _proj_bermudan_put_price(model: str, fwd: ForwardSpec, params, product) -> f
             alph=grid.alph,
         )
     )
+
+
+def _conv_bermudan_price(model: str, fwd: ForwardSpec, params, product, grid: Any = None) -> float:
+    """True CONV Bermudan call/put (Lord et al. 2008) for 1-D Lévy models.
+
+    Thin dispatch wrapper around :func:`~foureng.pricers.conv_lord.conv_lord_price`;
+    the model restriction (1-D Lévy family) is enforced there and mirrored in
+    :mod:`foureng.core.capabilities`.
+    """
+    from .pricers.conv_lord import conv_lord_price
+
+    conv_grid = grid if isinstance(grid, ConvLordGrid) else None
+    return conv_lord_price(model, fwd, params, product, grid=conv_grid)
 
 
 def _proj_barrier_price_dispatch(
@@ -978,6 +1024,8 @@ def price(
             return cos_ctmc_bermudan_price(model, fwd, params, product, grid=grid)
         if method == "proj":
             return _proj_bermudan_put_price(model, fwd, params, product)
+        if method == "conv":
+            return _conv_bermudan_price(model, fwd, params, product, grid=grid)
         if method == "monte_carlo":
             if model != "bsm":
                 raise NotImplementedError(
@@ -992,8 +1040,8 @@ def price(
             return mc_price(fwd_t, params.sigma, product, mc_spec).price
         raise NotImplementedError(
             "Bermudan pricing currently supports method='cos_bermudan', method='cos_ctmc' "
-            "(heston, bates, regime_switching), method='proj' (1-D Lévy puts), or "
-            "method='monte_carlo'."
+            "(heston, bates, regime_switching), method='proj' (1-D Lévy puts), "
+            "method='conv' (1-D Lévy calls/puts), or method='monte_carlo'."
         )
 
     if pt == "barrier":
