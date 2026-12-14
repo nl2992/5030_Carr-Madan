@@ -390,7 +390,7 @@ If this library helps your research, please cite it, together with the papers be
   author  = {Li, Nigel},
   title   = {fourier-option-pricer: Characteristic-Function Option Pricing in Python},
   year    = {2026},
-  version = {0.25.0},
+  version = {0.25.1},
   url     = {https://github.com/nl2992/fourier-option-pricer},
   license = {MIT}
 }
