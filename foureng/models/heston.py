@@ -2,7 +2,7 @@
 
 Implementation note  -  **PyFENG is the CF implementation for this model**.
 We use :meth:`pyfeng.HestonFft.logp_cf` directly so the project
-does not duplicate the professor's code. The previous in-house analytic
+does not duplicate PyFENG's implementation. The previous in-house analytic
 "Formulation 2" CF has been retired; :data:`heston_cf_form2` is kept as a
 back-compat alias pointing at :func:`heston_cf`.
 

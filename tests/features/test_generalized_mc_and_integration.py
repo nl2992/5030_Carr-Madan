@@ -1,7 +1,7 @@
 """Generalized project-level tests for MC, API workflows, and input guards.
 
 These tests are deliberately broad rather than razor-thin: they exercise the
-course rubric's themes of validation, robustness, and numerical sanity across
+themes of validation, robustness, and numerical sanity across
 multiple parameter regimes while keeping seeded Monte Carlo checks reproducible.
 """
 

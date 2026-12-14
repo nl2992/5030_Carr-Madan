@@ -30,8 +30,7 @@ For runnable walkthroughs, pair this index with the notebooks in [`notebooks/`](
 
 | Document | Contents |
 |----------|----------|
-| [course_rubric_assessment.md](course_rubric_assessment.md) | Course-rubric map, current project mark, remaining pitfalls, and follow-up policy. |
-| [numerical_quality_checklist.md](numerical_quality_checklist.md) | M1/M4 floating-point rubric audit: per-item pass/fail status, the `expm1` bug fix in `bates.py`, and evidence links to `tests/methods/test_numerical_quality.py`. |
+| [numerical_quality_checklist.md](numerical_quality_checklist.md) | Floating-point best-practice audit: per-item pass/fail status, the `expm1` bug fix in `bates.py`, and evidence links to `tests/methods/test_numerical_quality.py`. |
 
 ## Extensions and workflow
 
@@ -46,6 +45,6 @@ For runnable walkthroughs, pair this index with the notebooks in [`notebooks/`](
 
 | File | Contents |
 |------|----------|
-| [README.md](../README.md) | Project overview, installation, quick start, API reference, notebooks, and key papers. Follows the instructor-designated 7-section structure. |
-| [appendix.md](../appendix.md) | Methodology derivations, model conventions, benchmark interpretation, and the full numbered course-project narrative (sections 1–18). |
+| [README.md](../README.md) | Project overview, installation, quick start, API reference, notebooks, and key papers. |
+| [appendix.md](../appendix.md) | Methodology derivations, model conventions, benchmark interpretation, and the numbered methodology narrative (sections 1–18). |
 | [tests/README.md](../tests/README.md) | Test-folder map and `pytest` mark guide. |

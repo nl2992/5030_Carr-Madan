@@ -400,7 +400,7 @@ If this library helps your research, please cite it, together with the papers be
 
 Issues and pull requests are welcome. See [CONTRIBUTING.md](https://github.com/nl2992/fourier-option-pricer/blob/main/CONTRIBUTING.md) for the quality gates (ruff, mypy, fast pytest) and the validation standard new features are held to.
 
-Course-project material (rubric map, AI-workflow notes) is in [docs/course_rubric_assessment.md](https://github.com/nl2992/fourier-option-pricer/blob/main/docs/course_rubric_assessment.md).
+foureng started in 2026 as a project on Fourier methods for European options and grew from there into a general characteristic-function pricing library. How it was built, including where AI tools were used and how their output was checked, is written up in [docs/ai_workflow_and_contribution.md](https://github.com/nl2992/fourier-option-pricer/blob/main/docs/ai_workflow_and_contribution.md).
 
 <div align="center">
 

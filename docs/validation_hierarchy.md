@@ -41,9 +41,9 @@ linking each paper-backed result to its test file, reference type, and numeric t
 
 ---
 
-## Why this matters for the course project
+## Why this matters
 
-The rubric asks for validation against published references. This hierarchy makes explicit
+A claim that a pricer is validated means little until it says against what. This hierarchy makes explicit
 what "validated" means at each level:
 
 - **Levels 1–2** satisfy the strictest interpretation: prices match a published table or

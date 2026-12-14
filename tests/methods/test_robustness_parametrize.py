@@ -1,4 +1,4 @@
-"""Parametrised robustness tests  -  Rubric 2 (robustness / edge cases).
+"""Parametrised robustness tests (robustness / edge cases).
 
 Covers three axes the per-model tests do not sweep:
 

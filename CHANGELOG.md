@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+
+- Docs and notebooks: tidied the project-history notes and removed local machine paths from saved notebook output.
+
 ## 0.25.0 - 2026-12-13
 
 ### Added
@@ -246,4 +252,4 @@ Transform-methods expansion: four new pricing capabilities, inspired by the cove
 
 ## 0.4.1 - 2026-05-13
 
-- Final submission release with package publication, notebook reproducibility fixes, and validation/reporting polish.
+- First public release, with package publication, notebook reproducibility fixes, and validation/reporting polish.

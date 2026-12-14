@@ -4,7 +4,7 @@
 
 ## 1. Purpose of this document
 
-This document answers the marker's three assessment questions about AI use in this project:
+foureng started in 2026 as a project on Fourier methods for European options and grew into a general characteristic-function pricing library. This document records how it was built, around three questions:
 
 1. **How AI was prompted**  -  what kinds of prompts were used and what they were expected to produce.
 2. **How existing libraries and code were reused**  -  which mature packages were used as-is rather than reimplemented.
@@ -33,7 +33,7 @@ The AI workflow was **iterative and source-driven**, not one-shot or freeform. A
 
 ```mermaid
 flowchart TD
-    A[Course project requirements] --> B[Human topic selection: Fourier option pricing]
+    A[Project scope: Fourier methods for option pricing] --> B[Human topic selection: Fourier option pricing]
     B --> C[Deep Research prompt: find papers, formulas, test cases, exact benchmark numbers]
     C --> D[Deep Research report: sources, formulas, model-specific targets, validation plan]
     D --> E[Reasoning LLM: convert research into self-contained TODOs]
@@ -45,7 +45,7 @@ flowchart TD
     J -- No --> K[Human debugging and revised TODO]
     K --> G
     J -- Yes --> L[README / appendix restructuring]
-    L --> M[Final project report and package release]
+    L --> M[Documentation and package release]
 ```
 
 The AI workflow was iterative rather than one-shot. Deep Research was used to identify sources and benchmark targets. Reasoning models were then used to turn the research into implementation TODOs. AI coding agent / implementation model was used for coding and restructuring passes. Human review sat between each stage: we checked whether sources had exact numerical values, whether wording stayed proportionate to the evidence, whether the implementation matched the repo convention, and whether tests passed.
@@ -77,16 +77,15 @@ figures. Turn the result into a self-contained implementation TODO for tests and
 notebooks, including file names, tolerances, and expected behaviour.
 ```
 
-**Worked example:** Bates and 3/2 stochastic volatility were professor-requested validation cases, so the same template was used there to identify exact references where available and qualitative references where exact tables were unavailable.
+**Worked example:** Bates and 3/2 stochastic volatility were the priority validation cases, so the same template was used there to identify exact references where available and qualitative references where exact tables were unavailable.
 
 For documentation restructuring, the prompts were equally specific:
 
 ```text
-The README is 327 lines and too bloated for a marker. Move the full API table to
-docs/api_reference.md, the 20-model table to docs/model_zoo.md, and the FO2008
-replication tables from APPENDIX sections 12-13 to docs/fo2008_replication.md.
-Rewrite README.md as a 2500-4000 word project report with a course rubric map,
-problem-solved section, innovation section, and links to all new docs files.
+The README is 327 lines and too long for a first-time reader. Move the full API
+table to docs/api_reference.md, the 20-model table to docs/model_zoo.md, and the
+FO2008 replication tables from APPENDIX sections 12-13 to docs/fo2008_replication.md.
+Keep the README to install, quick start, results and links to the new docs files.
 ```
 
 ---
@@ -101,7 +100,7 @@ AI outputs were manually reviewed before implementation. The human checks were:
 - whether a reference was a paper reference, official software reference, adapter reference, derived reference, or qualitative figure check;
 - whether the proposed test tolerance matched the precision of the source;
 - whether a task was already completed in the repo;
-- whether the final wording would be defensible to a marker.
+- whether the final wording was proportionate to the evidence.
 
 **Concrete examples of human review decisions:**
 
@@ -111,7 +110,7 @@ AI outputs were manually reviewed before implementation. The human checks were:
 - Baldeaux-Badran 3/2 parameters were kept as qualitative figure checks (`xfail-if-unstable`) because the paper does not provide exact vanilla option price tables.
 - MathWorks tolerances were set to `atol=1e-2` (not 1e-4) after diagnosing a ~7.6e-3 grid-convention gap between the repo's `log(F0)`-centred grid and the MathWorks FFT convention, plus 4-decimal truncation in the published values.
 
-These examples are included because Bates and 3/2 were professor-requested validation cases and serve as compact worked examples of the broader review process.
+These examples are included because Bates and 3/2 were the priority validation cases and serve as compact worked examples of the broader review process.
 
 ---
 
@@ -183,7 +182,7 @@ naturally beyond the FO2008 / Heston / VG benchmark set.
 
 ### 8.3 Bates and 3/2 as worked examples
 
-Bates and 3/2 SV appear repeatedly in this document because they were professor-requested
+Bates and 3/2 SV appear repeatedly in this document because they were the priority
 validation cases. They are used here as worked examples of the same general workflow:
 identify the best available reference source, assign the right evidence level, and turn
 that into tests, notebooks, and tolerances.

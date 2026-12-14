@@ -54,7 +54,7 @@ htmlcov/
 # ── images/ directory (removed from repo; may still exist locally) ────────────
 /images/
 
-# ── Local / personal files not needed for submission ─────────────────────────
+# ── Local / personal files not tracked ───────────────────────────────────────
 _local_backup/
 /Papers/
 PyFENG/

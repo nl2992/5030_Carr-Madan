@@ -10,7 +10,7 @@ This appendix collects the extra project material that does not belong in the pa
 - `notebooks/fo2008_replication.ipynb`: full Fang-Oosterlee (2008) paper-faithful replication
 - `notebooks/paper_replications/bates_mathworks_replication.ipynb`: Bates all-engine scoreboard vs MathWorks frozen reference
 - `notebooks/paper_replications/three_halves_replication.ipynb`: 3/2 SV PyFENG regression + Baldeaux-Badran qualitative IV smile
-- `notebooks/paper_replications/bates_sv32_validation_demo.ipynb`: instructor-requested 12-section Bates + 3/2 SV validation demo
+- `notebooks/paper_replications/bates_sv32_validation_demo.ipynb`: 12-section Bates + 3/2 SV validation demo
 - `notebooks/research/cos_method_improved.ipynb`: COS truncation and policy notebook
 - `notebooks/research/adaptive_cos.ipynb`: adaptive filtered-COS extension notebook
 - `benchmarks/`: generated tables and figures used by the notebooks; paper-replication CSVs written here
@@ -643,9 +643,9 @@ The Heston T=10 case illustrates the core issue most clearly: naive paper-grid C
 Conclusion: the Junike-style fix is not a different pricing formula. It is a better approximation policy for choosing the support and series resolution in COS.
 
 
-## 16. Final project narrative
+## 16. Summary narrative
 
-The final narrative should be:
+The overall argument runs:
 
 1. Monte Carlo is flexible but inefficient for repeated vanilla pricing.
 2. Characteristic-function models allow deterministic Fourier pricing.
@@ -726,6 +726,3 @@ https://onlinelibrary.wiley.com/doi/abs/10.1111/j.1467-9965.2010.00416.x
 
 Madan, D.B., Carr, P. and Chang, E.C. (1998). *The Variance Gamma Process and Option Pricing*. European Finance Review, 2(1), 79--105.
 
----
-
-*MATH5030 Numerical Methods in Finance -- Columbia University MAFN, Spring 2026.*

@@ -1,6 +1,6 @@
 """Numerical-quality checklist tests.
 
-Covers the course M1 / M4 floating-point best-practice rubric:
+Covers floating-point best practice for numerical pricing code:
   - float64 throughout / no silent downcasting
   - expm1 / log1p for cancellation-safe formulas
   - np.isfinite guards — no NaN/inf flowing out of pricers

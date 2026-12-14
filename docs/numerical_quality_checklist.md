@@ -1,6 +1,6 @@
 # Numerical Quality Checklist
 
-Rubric-facing audit against the course M1 / M4 floating-point best-practice requirements.
+Audit against floating-point best practice for numerical pricing code.
 Every item is mapped to the corresponding source file and, where applicable, to the test
 that verifies it.
 
